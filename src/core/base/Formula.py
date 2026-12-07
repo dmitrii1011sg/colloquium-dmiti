@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from enum import IntEnum, auto
-from typing import Iterable, Union
+from typing import Callable, Iterable, Union
 
 from core.base.FormulaLexer import (
     ALL_OPERATORS,
     ALLOWED_FUNCTIONS,
+    OPERATOR_PRECEDENCE,
+    RIGHT_ASSOCIATIVE,
     UNARY_OPERATORS,
     Token,
     infix_tokens_to_postfix,
@@ -22,7 +24,24 @@ __all__ = [
     "FormulaNode",
     "FormulaTree",
     "NodeType",
+    "ParenthesesRule",
+    "needs_parentheses",
 ]
+
+ParenthesesRule = Callable[[str, str | None, bool], bool]
+
+
+def needs_parentheses(operator: str, parent: str | None, right_child: bool) -> bool:
+    """Сохранить порядок операций и явно отделить унарный минус справа."""
+    if parent is None:
+        return False
+    if operator == "u-" and right_child:
+        return True
+    precedence = OPERATOR_PRECEDENCE[operator]
+    parent_precedence = OPERATOR_PRECEDENCE[parent]
+    if precedence != parent_precedence:
+        return precedence < parent_precedence
+    return not right_child if parent in RIGHT_ASSOCIATIVE else right_child
 
 
 class NodeType(IntEnum):
@@ -188,16 +207,51 @@ class FormulaNode:
 
     def to_full_parens_str(self) -> str:
         """Формирование строковой записи поддерева с полной расстановкой скобок."""
-        if self.node_type in (NodeType.NUMBER, NodeType.VARIABLE):
-            return str(self.value)
-        if self.node_type == NodeType.OPERATOR:
-            if self.value == "u-":
-                return f"(-{self.children[0].to_full_parens_str()})"
-            left = self.children[0].to_full_parens_str()
-            right = self.children[1].to_full_parens_str()
-            return f"({left} {self.value} {right})"
-        args = ", ".join(c.to_full_parens_str() for c in self.children)
-        return f"{self.value}({args})"
+        return self.to_infix_str()
+
+    def to_infix_str(self, keep_parentheses: ParenthesesRule | None = None) -> str:
+        """Вывести поддерево, применяя правило скобок к каждому оператору."""
+        parts: list[str] = []
+
+        def visit(node: FormulaNode, parent: str | None = None, right_child: bool = False) -> None:
+            """Добавить инфиксную запись узла в итоговую строку."""
+            value = str(node.value)
+            if node.is_number or node.is_var:
+                # Отрицательный числовой узел при чтении строки станет унарным минусом.
+                if (
+                    keep_parentheses is not None
+                    and node.is_number
+                    and value.startswith("-")
+                    and needs_parentheses("u-", parent, right_child)
+                ):
+                    value = f"({value})"
+                parts.append(value)
+                return
+
+            if node.is_func:
+                parts.append(f"{value}(")
+                for index, child in enumerate(node.children):
+                    if index:
+                        parts.append(", ")
+                    visit(child)
+                parts.append(")")
+                return
+
+            keep = keep_parentheses is None or keep_parentheses(value, parent, right_child)
+            if keep:
+                parts.append("(")
+            if value == "u-":
+                parts.append("-")
+                visit(node.children[0], value, right_child=True)
+            else:
+                visit(node.children[0], value)
+                parts.append(f" {value} ")
+                visit(node.children[1], value, right_child=True)
+            if keep:
+                parts.append(")")
+
+        visit(self)
+        return "".join(parts)
 
     def __eq__(self, other: object) -> bool:
         """
