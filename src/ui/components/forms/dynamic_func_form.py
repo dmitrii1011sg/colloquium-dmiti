@@ -315,7 +315,7 @@ class DynamicFuncForm(ft.Column):
             if value.lower() in ("true", "да", "1", "yes"):
                 return True
             elif value.lower() in ("false", "нет", "0", "no"):
-                return True
+                return False
             else:
                 raise ValueError("Invalid bool type")
         elif expected_type is int:
