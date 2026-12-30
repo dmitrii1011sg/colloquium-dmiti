@@ -4,10 +4,13 @@ import flet as ft
 from core.modules.FModule.COMB_LIKE_F_F import COMB_LIKE_F_F
 from core.modules.FModule.COMB_LIKE_POST_POST import COMB_LIKE_POST_POST
 from core.modules.FModule.DER_F_F import DER_F_F
+from core.modules.FModule.RAD_TO_POW_F_F import RAD_TO_POW_F_F
 from core.modules.FModule.REM_ASSOC_F_S import REM_ASSOC_F_S
 from core.modules.FModule.REM_PRIOR_F_S import REM_PRIOR_F_S
 from core.modules.FModule.SIMP_01_F_F import SIMP_01_F_F
 from core.modules.FModule.SIMP_01_POST_POST import SIMP_01_POST_POST
+from core.modules.FModule.SIMP_POW_F_F import SIMP_POW_F_F
+from core.modules.FModule.SORT_MUL_F_F import SORT_MUL_F_F
 from core.modules.FModule.TRANS_F_POST import TRANS_F_POST
 from core.modules.FModule.TRANS_F_PREF import TRANS_F_PREF
 from core.modules.FModule.TRANS_F_S import TRANS_F_S
@@ -34,6 +37,9 @@ class FModule(ft.Column):
             "T-10: Упрощение нулей и единиц по постфиксу (SIMP_01_POST_POST)": SIMP_01_POST_POST,
             "T-11: Приведение подобных по постфиксу (COMB_LIKE_POST_POST)": COMB_LIKE_POST_POST,
             "T-12: Приведение подобных по дереву (COMB_LIKE_F_F)": COMB_LIKE_F_F,
+            "T-13: Сортировка множителей по коммутативности (SORT_MUL_F_F)": SORT_MUL_F_F,
+            "T-14: Замена квадратных корней на степень 1/2 (RAD_TO_POW_F_F)": RAD_TO_POW_F_F,
+            "T-15: Упрощение произведений и частных степеней (SIMP_POW_F_F)": SIMP_POW_F_F,
         }
 
         self.controls = [
