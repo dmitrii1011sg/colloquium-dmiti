@@ -15,8 +15,8 @@ from core.modules.FModule.SORT_MUL_F_F import SORT_MUL_F_F
         ("sqrt(y) * sqrt(x)", "sqrt(x) * sqrt(y)"),
         ("x ^ 2 * sqrt(x) * x", "x * sqrt(x) * x ^ 2"),
         ("y ^ 2 * x ^ 2", "x ^ 2 * y ^ 2"),
-        ("sin(x) * cos(x)", "cos(x) * sin(x)"),
-        ("tg(x) * sin(x) * cos(x) * ctg(x)", "cos(x) * ctg(x) * sin(x) * tg(x)"),
+        ("sin(x) * cos(x)", "sin(x) * cos(x)"),
+        ("tg(x) * sin(x) * cos(x) * ctg(x)", "sin(x) * cos(x) * tg(x) * ctg(x)"),
         ("ln(x) * exp(x)", "exp(x) * ln(x)"),
         ("log(x, 2) * ln(x)", "ln(x) * log(x, 2)"),
         (

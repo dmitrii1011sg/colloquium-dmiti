@@ -1,4 +1,4 @@
-# Кацеба [Имя] 5381
+# Кацеба Андрей 5381
 
 from core.base.Formula import FormulaNode, FormulaTree
 from core.base.Rational import Rational
@@ -79,7 +79,7 @@ def _combine_and_rebuild(terms: list[tuple[FormulaNode, FormulaNode, int]]) -> F
     combined: list[tuple[FormulaNode, FormulaNode]] = []
 
     for base, exp, sign in terms:
-        if base.is_number:
+        if base.is_number and exp.is_one():
             coeffs.append((base, sign))
             continue
         found = False
