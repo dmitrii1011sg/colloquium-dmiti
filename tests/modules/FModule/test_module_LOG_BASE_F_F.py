@@ -1,5 +1,4 @@
 import pytest
-
 from core.base.Formula import FormulaTree
 from core.modules.FModule.LOG_BASE_F_F import LOG_BASE_F_F
 
