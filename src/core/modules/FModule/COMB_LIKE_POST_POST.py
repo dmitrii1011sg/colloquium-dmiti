@@ -45,12 +45,12 @@ def _merge(left: Terms, right: Terms, sign: Rational) -> Terms:
 def _product(coef: Rational, factors: list[list[Token]]) -> list[Token]:
     """Записать одно слагаемое в постфиксной форме."""
     parts = list(factors)
-    if not parts or str(coef) not in ("1", "-1"):
+    if not parts or not (_is_eq(coef, _ONE) or _is_eq(coef, _MINUS_ONE)):
         parts.insert(0, [Token("NUMBER", coef)])
     result = list(parts[0])
     for part in parts[1:]:
         result += part + [Token("OPERATOR", "*", arity=2)]
-    if factors and str(coef) == "-1":
+    if factors and _is_eq(coef, _MINUS_ONE):
         result.append(Token("OPERATOR", "u-", arity=1))
     return result
 
@@ -63,7 +63,7 @@ def _render(terms: Terms) -> list[Token]:
             result = _product(coef, factors)
             continue
         operator = "+"
-        if str(coef).startswith("-"):
+        if _is_neg(coef):
             operator = "-"
             coef = MUL_QQ_Q(Rational.from_str("-1"), coef)
         result += _product(coef, factors) + [Token("OPERATOR", operator, arity=2)]

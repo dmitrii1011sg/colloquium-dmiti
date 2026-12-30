@@ -282,11 +282,12 @@ class DynamicFuncForm(ft.Column):
         for param_name, param in sig.parameters.items():
             type_hint = param.annotation
             type_str = type_hint.__name__ if hasattr(type_hint, "__name__") else str(type_hint)
-
             display_type = type_str if type_str != "_empty" else "Any"
+            default_val = "" if param.default is inspect.Parameter.empty else str(param.default)
 
             tf = ft.TextField(
                 label=f"Аргумент '{param_name}' (Тип: {display_type})",
+                value=default_val,
                 width=600,
                 border_color=ft.Colors.OUTLINE,
             )

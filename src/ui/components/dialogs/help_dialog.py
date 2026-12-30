@@ -373,6 +373,24 @@ FUNCTIONS_DATA = {
             "desc": "Упрощение произведений и частных степеней",
             "args": "a: Формула (дерево)",
         },
+        {
+            "id": "T-16",
+            "name": "SIMP_EXP_F_F",
+            "desc": "Упрощение произведений показательных функций",
+            "args": "a: Формула (дерево)",
+        },
+        {
+            "id": "T-17",
+            "name": "EXP_TO_E_F_F",
+            "desc": "Сведение показательных к основанию e",
+            "args": "a: Формула (дерево)",
+        },
+        {
+            "id": "T-18",
+            "name": "LOG_BASE_F_F",
+            "desc": "Приведение логарифмов к ln",
+            "args": "a: Формула (дерево)",
+        },
     ],
 }
 
@@ -406,7 +424,7 @@ class HelpDialog(ft.AlertDialog):
             content=ft.Column(
                 [
                     ft.Text("О системе СКА", size=20, weight=ft.FontWeight.BOLD),
-                    ft.Text("Система Компьютерной Алгебры для работы с модулями N, Z, Q, P."),
+                    ft.Text("Система Компьютерной Алгебры для работы с модулями N, Z, Q, P, F."),
                     ft.Divider(height=10, color=ft.Colors.TRANSPARENT),
                     ft.Text("Репозиторий", weight=ft.FontWeight.BOLD),
                     ft.TextButton(
