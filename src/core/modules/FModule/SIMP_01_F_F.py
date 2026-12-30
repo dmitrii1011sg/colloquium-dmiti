@@ -8,6 +8,10 @@ from core.modules.QModule.SUB_QQ_Q import SUB_QQ_Q
 def _simplify(node: FormulaNode) -> FormulaNode:
     """Упростить дочерние выражения перед применением правил к текущему узлу."""
     children = [_simplify(child) for child in node.children]
+    if node.is_op and len(children) == 1 and node.value == "u-":
+        if children[0].is_zero():
+            return FormulaNode.number(0)
+
     if node.is_op and len(children) == 2:
         left, right = children
         match node.value:
@@ -21,6 +25,8 @@ def _simplify(node: FormulaNode) -> FormulaNode:
                     return left
                 if isinstance(left.value, Rational) and isinstance(right.value, Rational):
                     return FormulaNode.number(SUB_QQ_Q(left.value, right.value))
+                if left.is_zero():
+                    return FormulaNode.op("u-", right)
             case "*":
                 if left.is_zero() or right.is_zero():
                     return FormulaNode.number(0)

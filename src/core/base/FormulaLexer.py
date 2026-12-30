@@ -111,7 +111,9 @@ def tokenize_infix(expr: str) -> list[Token]:
         unary_ctx = prev is None or prev.kind in ("OPERATOR", "LPAREN", "COMMA")
         if tok.kind == "OPERATOR" and tok.value == "-" and unary_ctx:
             tokens.append(Token("OPERATOR", "u-", arity=1))
-        elif not (tok.kind == "OPERATOR" and tok.value == "+" and unary_ctx):
+        elif tok.kind == "OPERATOR" and tok.value == "+" and unary_ctx:
+            continue
+        else:
             tokens.append(tok)
     return tokens
 
@@ -151,10 +153,12 @@ def infix_tokens_to_postfix(tokens: list[Token]) -> list[Token]:
     output: list[Token] = []
     stack: list[Token] = []
 
-    for tok in tokens:
+    for i, tok in enumerate(tokens):
         if tok.kind in ("NUMBER", "VARIABLE"):
             output.append(tok)
         elif tok.kind in ("FUNCTION", "LPAREN"):
+            if tok.kind == "FUNCTION" and (i + 1 >= len(tokens) or tokens[i + 1].kind != "LPAREN"):
+                raise ValueError(f"После функции '{tok.value}' ожидается '('")
             stack.append(tok)
         elif tok.kind == "COMMA":
             while stack and stack[-1].kind != "LPAREN":
@@ -163,21 +167,24 @@ def infix_tokens_to_postfix(tokens: list[Token]) -> list[Token]:
                 raise ValueError("Некорректная расстановка скобок или запятой")
         elif tok.kind == "OPERATOR":
             op1 = str(tok.value)
-            p1 = OPERATOR_PRECEDENCE[op1]
-            while stack and stack[-1].kind in ("OPERATOR", "FUNCTION"):
-                top = stack[-1]
-                if top.kind == "FUNCTION":
-                    output.append(stack.pop())
-                else:
-                    p2 = OPERATOR_PRECEDENCE[str(top.value)]
-                    if (op1 not in RIGHT_ASSOCIATIVE and p1 <= p2) or (
-                        op1 in RIGHT_ASSOCIATIVE and p1 < p2
-                    ):
+            if op1 not in UNARY_OPERATORS:
+                p1 = OPERATOR_PRECEDENCE[op1]
+                while stack and stack[-1].kind in ("OPERATOR", "FUNCTION"):
+                    top = stack[-1]
+                    if top.kind == "FUNCTION":
                         output.append(stack.pop())
                     else:
-                        break
+                        p2 = OPERATOR_PRECEDENCE[str(top.value)]
+                        if (op1 not in RIGHT_ASSOCIATIVE and p1 <= p2) or (
+                            op1 in RIGHT_ASSOCIATIVE and p1 < p2
+                        ):
+                            output.append(stack.pop())
+                        else:
+                            break
             stack.append(tok)
         elif tok.kind == "RPAREN":
+            if i > 0 and tokens[i - 1].kind == "LPAREN":
+                raise ValueError("Пустые скобки '()'")
             while stack and stack[-1].kind != "LPAREN":
                 output.append(stack.pop())
             if not stack:
