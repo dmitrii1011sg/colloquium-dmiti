@@ -47,10 +47,6 @@ def DIV_PP_P(a: Polynom, b: Polynom) -> Polynom:
         if lead == Rational.from_str("0") or str(lead) in ("0", "0/1"):
             break
 
-        lead = LED_P_Q(temp_pol)
-        if lead == Rational.from_str("0") or str(lead) in ("0", "0/1"):
-            break
-
         k = SUB_NN_N(DEG_P_N(temp_pol), DEG_P_N(b))
         c = DIV_QQ_Q(LED_P_Q(temp_pol), LED_P_Q(b))
 

@@ -5,6 +5,8 @@ import inspect
 import pkgutil
 from typing import Callable, Dict
 
+from core.base.FormulaNotation import PostfixFormula, PrefixFormula
+
 # TODO: посмотреть откуда rich, возможно стоит добавить в requirements
 try:
     from rich.console import Console
@@ -15,6 +17,7 @@ try:
 except ImportError:
     RICH_AVAILABLE = False
 
+from core.base.Formula import FormulaTree
 from core.base.Integer import Integer
 from core.base.Natural import Natural
 from core.base.Polynom import Polynom
@@ -27,6 +30,7 @@ MODULES_PACKAGES = [
     "core.modules.ZModule",
     "core.modules.QModule",
     "core.modules.PModule",
+    "core.modules.FModule",
 ]
 
 console = Console() if RICH_AVAILABLE else None
@@ -55,9 +59,24 @@ AVAILABLE_FUNCTIONS = discover_functions()
 def cast_argument(value_str: str, target_type):
     if target_type == inspect.Parameter.empty:
         return value_str
+    if target_type is bool:
+        val = value_str.strip().lower()
+        if val in ("true", "1", "yes", "да"):
+            return True
+        if val in ("false", "0", "no", "нет"):
+            return False
+        raise ValueError(f"Некорректное булево значение: '{value_str}'")
     if target_type in (int, str, float):
         return target_type(value_str)
-    if target_type in (Natural, Integer, Rational, Polynom) and hasattr(target_type, "from_str"):
+    if target_type in (
+        Natural,
+        Integer,
+        Rational,
+        Polynom,
+        FormulaTree,
+        PostfixFormula,
+        PrefixFormula,
+    ) and hasattr(target_type, "from_str"):
         return target_type.from_str(value_str)
     raise TypeError(f"Неизвестный тип для конвертации: {target_type}")
 
@@ -69,10 +88,12 @@ def execute_function(func_name: str, args_list: list):
     func = AVAILABLE_FUNCTIONS[func_name]
     sig = inspect.signature(func)
     params = list(sig.parameters.values())
+    required_count = sum(1 for p in params if p.default is inspect.Parameter.empty)
 
-    if len(args_list) != len(params):
+    if not (required_count <= len(args_list) <= len(params)):
         raise ValueError(
-            f"{func_name} ожидает {len(params)} аргументов, получено {len(args_list)}."
+            f"{func_name} ожидает от {required_count} до {len(params)} аргументов, "
+            f"получено {len(args_list)}."
         )
 
     casted_args = []
@@ -200,7 +221,7 @@ def run_repl():
 
         except Exception as e:
             if RICH_AVAILABLE:
-                console.print(
+                console.print(  # type: ignore
                     Panel(  # type: ignore
                         Text(str(e), style="bold red"),
                         title="Ошибка",
