@@ -4,11 +4,14 @@ import flet as ft
 from core.modules.FModule.COMB_LIKE_F_F import COMB_LIKE_F_F
 from core.modules.FModule.COMB_LIKE_POST_POST import COMB_LIKE_POST_POST
 from core.modules.FModule.DER_F_F import DER_F_F
+from core.modules.FModule.EXP_TO_E_F_F import EXP_TO_E_F_F
+from core.modules.FModule.LOG_BASE_F_F import LOG_BASE_F_F
 from core.modules.FModule.RAD_TO_POW_F_F import RAD_TO_POW_F_F
 from core.modules.FModule.REM_ASSOC_F_S import REM_ASSOC_F_S
 from core.modules.FModule.REM_PRIOR_F_S import REM_PRIOR_F_S
 from core.modules.FModule.SIMP_01_F_F import SIMP_01_F_F
 from core.modules.FModule.SIMP_01_POST_POST import SIMP_01_POST_POST
+from core.modules.FModule.SIMP_EXP_F_F import SIMP_EXP_F_F
 from core.modules.FModule.SIMP_POW_F_F import SIMP_POW_F_F
 from core.modules.FModule.SORT_MUL_F_F import SORT_MUL_F_F
 from core.modules.FModule.TRANS_F_POST import TRANS_F_POST
@@ -40,6 +43,9 @@ class FModule(ft.Column):
             "T-13: Сортировка множителей по коммутативности (SORT_MUL_F_F)": SORT_MUL_F_F,
             "T-14: Замена квадратных корней на степень 1/2 (RAD_TO_POW_F_F)": RAD_TO_POW_F_F,
             "T-15: Упрощение произведений и частных степеней (SIMP_POW_F_F)": SIMP_POW_F_F,
+            "T-16: Упрощение произведений показательных (SIMP_EXP_F_F)": SIMP_EXP_F_F,
+            "T-17: Сведение показательных к e^x (EXP_TO_E_F_F)": EXP_TO_E_F_F,
+            "T-18: Приведение логарифмов к ln (LOG_BASE_F_F)": LOG_BASE_F_F,
         }
 
         self.controls = [
