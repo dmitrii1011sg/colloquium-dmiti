@@ -5,6 +5,7 @@ from core.base.Rational import Rational
 from core.modules.QModule.DIV_QQ_Q import DIV_QQ_Q
 from core.modules.QModule.MUL_QQ_Q import MUL_QQ_Q
 from core.modules.QModule.SUB_QQ_Q import SUB_QQ_Q
+from core.modules.ZModule.POZ_Z_D import POZ_Z_D
 
 Q0 = Rational.from_str("0")
 Q1 = Rational.from_str("1")
@@ -239,7 +240,12 @@ def _fold(n: FormulaNode) -> FormulaNode:
             return u
         if _zero(v):
             return ONE
-        if _zero(u):
+        if (
+            _zero(u)
+            and v.node_type == NodeType.NUMBER
+            and isinstance(v.value, Rational)
+            and POZ_Z_D(v.value.numer) == 2
+        ):
             return ZERO
         if u == ONE:
             return ONE

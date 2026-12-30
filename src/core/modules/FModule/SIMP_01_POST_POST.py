@@ -3,11 +3,17 @@
 from core.base.FormulaLexer import Token
 from core.base.FormulaNotation import PostfixFormula
 from core.base.Rational import Rational
+from core.modules.QModule.SUB_QQ_Q import SUB_QQ_Q
 
 
 def _is_number(expr: list[Token], value: str) -> bool:
     """Проверить, что подвыражение состоит из одного числа с заданным значением."""
-    return len(expr) == 1 and expr[0].kind == "NUMBER" and str(expr[0].value) == value
+    return (
+        len(expr) == 1
+        and expr[0].kind == "NUMBER"
+        and isinstance(expr[0].value, Rational)
+        and SUB_QQ_Q(expr[0].value, Rational.from_str(value)).is_zero()
+    )
 
 
 def _apply(token: Token, args: list[list[Token]]) -> list[Token]:

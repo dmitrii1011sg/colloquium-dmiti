@@ -1,10 +1,13 @@
 # Горшков Дмитрий 5381
 
 import flet as ft
+from core.modules.FModule.COMB_LIKE_F_F import COMB_LIKE_F_F
+from core.modules.FModule.COMB_LIKE_POST_POST import COMB_LIKE_POST_POST
 from core.modules.FModule.DER_F_F import DER_F_F
 from core.modules.FModule.REM_ASSOC_F_S import REM_ASSOC_F_S
 from core.modules.FModule.REM_PRIOR_F_S import REM_PRIOR_F_S
 from core.modules.FModule.SIMP_01_F_F import SIMP_01_F_F
+from core.modules.FModule.SIMP_01_POST_POST import SIMP_01_POST_POST
 from core.modules.FModule.TRANS_F_POST import TRANS_F_POST
 from core.modules.FModule.TRANS_F_PREF import TRANS_F_PREF
 from core.modules.FModule.TRANS_F_S import TRANS_F_S
@@ -28,6 +31,9 @@ class FModule(ft.Column):
             "TO-7: Скобки в цепочках умножения (REM_ASSOC_F_S)": REM_ASSOC_F_S,
             "TO-8: Скобки по приоритету операций (REM_PRIOR_F_S)": REM_PRIOR_F_S,
             "T-9: Упрощение нулей и единиц (SIMP_01_F_F)": SIMP_01_F_F,
+            "T-10: Упрощение нулей и единиц по постфиксу (SIMP_01_POST_POST)": SIMP_01_POST_POST,
+            "T-11: Приведение подобных по постфиксу (COMB_LIKE_POST_POST)": COMB_LIKE_POST_POST,
+            "T-12: Приведение подобных по дереву (COMB_LIKE_F_F)": COMB_LIKE_F_F,
         }
 
         self.controls = [

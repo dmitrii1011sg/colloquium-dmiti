@@ -6,6 +6,19 @@ from core.modules.FModule.SIMP_01_F_F import SIMP_01_F_F
 from core.modules.FModule.TRANS_F_S import TRANS_F_S
 from core.modules.QModule.ADD_QQ_Q import ADD_QQ_Q
 from core.modules.QModule.MUL_QQ_Q import MUL_QQ_Q
+from core.modules.QModule.SUB_QQ_Q import SUB_QQ_Q
+from core.modules.ZModule.POZ_Z_D import POZ_Z_D
+
+_ONE = Rational.from_str("1")
+_MINUS_ONE = Rational.from_str("-1")
+
+
+def _is_eq(a: Rational, b: Rational) -> bool:
+    return SUB_QQ_Q(a, b).is_zero()
+
+
+def _is_neg(a: Rational) -> bool:
+    return POZ_Z_D(a.numer) == 1
 
 
 def _is_sum(node: FormulaNode) -> bool:
@@ -48,12 +61,12 @@ def _split(node: FormulaNode) -> tuple[Rational, list[FormulaNode]]:
 def _product(coef: Rational, factors: list[FormulaNode]) -> FormulaNode:
     """Собрать слагаемое из коэффициента и множителей."""
     parts = list(factors)
-    if not parts or str(coef) not in ("1", "-1"):
+    if not parts or not (_is_eq(coef, _ONE) or _is_eq(coef, _MINUS_ONE)):
         parts.insert(0, FormulaNode.number(coef))
     result = parts[0]
     for part in parts[1:]:
         result = FormulaNode.op("*", result, part)
-    if factors and str(coef) == "-1":
+    if factors and _is_eq(coef, _MINUS_ONE):
         return FormulaNode.op("u-", result)
     return result
 
@@ -78,7 +91,7 @@ def _combine(node: FormulaNode) -> FormulaNode:
     for coef, factors in groups.values():
         if result is None:
             result = _product(coef, factors)
-        elif str(coef).startswith("-"):
+        elif _is_neg(coef):
             positive = MUL_QQ_Q(Rational.from_str("-1"), coef)
             result = FormulaNode.op("-", result, _product(positive, factors))
         else:

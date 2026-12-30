@@ -6,8 +6,21 @@ from core.base.Rational import Rational
 from core.modules.FModule.SIMP_01_POST_POST import SIMP_01_POST_POST
 from core.modules.QModule.ADD_QQ_Q import ADD_QQ_Q
 from core.modules.QModule.MUL_QQ_Q import MUL_QQ_Q
+from core.modules.QModule.SUB_QQ_Q import SUB_QQ_Q
+from core.modules.ZModule.POZ_Z_D import POZ_Z_D
 
 Terms = dict[tuple[str, ...], tuple[Rational, list[list[Token]]]]
+
+_ONE = Rational.from_str("1")
+_MINUS_ONE = Rational.from_str("-1")
+
+
+def _is_eq(a: Rational, b: Rational) -> bool:
+    return SUB_QQ_Q(a, b).is_zero()
+
+
+def _is_neg(a: Rational) -> bool:
+    return POZ_Z_D(a.numer) == 1
 
 
 def _term(coef: Rational, factors: list[list[Token]]) -> Terms:

@@ -59,6 +59,13 @@ AVAILABLE_FUNCTIONS = discover_functions()
 def cast_argument(value_str: str, target_type):
     if target_type == inspect.Parameter.empty:
         return value_str
+    if target_type is bool:
+        val = value_str.strip().lower()
+        if val in ("true", "1", "yes", "да"):
+            return True
+        if val in ("false", "0", "no", "нет"):
+            return False
+        raise ValueError(f"Некорректное булево значение: '{value_str}'")
     if target_type in (int, str, float):
         return target_type(value_str)
     if target_type in (
@@ -81,10 +88,12 @@ def execute_function(func_name: str, args_list: list):
     func = AVAILABLE_FUNCTIONS[func_name]
     sig = inspect.signature(func)
     params = list(sig.parameters.values())
+    required_count = sum(1 for p in params if p.default is inspect.Parameter.empty)
 
-    if len(args_list) != len(params):
+    if not (required_count <= len(args_list) <= len(params)):
         raise ValueError(
-            f"{func_name} ожидает {len(params)} аргументов, получено {len(args_list)}."
+            f"{func_name} ожидает от {required_count} до {len(params)} аргументов, "
+            f"получено {len(args_list)}."
         )
 
     casted_args = []

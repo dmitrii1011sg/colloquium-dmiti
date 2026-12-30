@@ -389,7 +389,7 @@ class FormulaTree:
             try:
                 tok = next(it)
             except StopIteration as e:
-                raise ValueError("Неожидонный конец префиксной записи") from e
+                raise ValueError("Неожиданный конец префиксной записи") from e
 
             if tok.kind == "NUMBER":
                 return FormulaNode(NodeType.NUMBER, tok.value)
